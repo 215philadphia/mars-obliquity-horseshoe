@@ -3,6 +3,7 @@
 Paper and verification code for:
 
 > J. Clark, *A computer-assisted proof of a horseshoe in a secular obliquity model of Mars* (2026). ORCID 0009-0005-1460-3747.
+> Zenodo: [doi:10.5281/zenodo.24728891](https://doi.org/10.5281/zenodo.24728891) (version 1.0; all versions: [10.5281/zenodo.24728890](https://doi.org/10.5281/zenodo.24728890)).
 
 The paper is in `paper/` (PDF and LaTeX source). The rest of this repository has the same contents as the archive `MO01_horseshoe_certificate_v6.tar.gz` cited in the paper (SHA-256 `174d0ac3bccbdb1c13653b7ae45d581d8683b244b0fe1751b393254161592c43`).
 
