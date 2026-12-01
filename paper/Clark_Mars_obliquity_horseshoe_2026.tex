@@ -1,0 +1,204 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+\title{A computer-assisted proof of a horseshoe\\ in a secular obliquity model of Mars}
+\author{Jonathan Clark\\ \small ORCID 0009-0005-1460-3747}
+\date{1 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Ward (1973) showed that the obliquity of Mars undergoes large secular oscillations, and Laskar--Robutel (1993) and Touma--Wisdom (1993) found by numerical integration that these oscillations are chaotic. We are not aware of a rigorous proof of chaos in any secularly forced obliquity model. We consider the standard secular spin equations of Mars forced by the two Laplace--Lagrange inclination modes nearest its precession frequency. In a rotating frame this system is periodic with period $T\approx 946.2$\,kyr. We prove that its period map $P$ has a topological horseshoe: $P^{24}$ is semiconjugate to the full shift on two symbols on a compact invariant set, every periodic symbol sequence is realised by a periodic orbit, and $h_{\mathrm{top}}(P)\ge 0.0986$ per period. The proof uses covering relations (Zgliczy\'nski--Gidea) around the hyperbolic Cassini-type fixed point at obliquity $38.31^\circ$ and one of its transverse homoclinic orbits. The covering relations are verified in interval arithmetic with the CAPD library. The result holds for one explicit parameter set, not for the real Mars; we discuss why a parameter interval of physical width is out of reach with this construction.
+\end{abstract}
+
+\section{Introduction}
+Ward \cite{Ward73} showed that secular perturbations of the orbital plane of Mars drive large oscillations of its obliquity. Laskar and Robutel \cite{LR93} and Touma and Wisdom \cite{TW93} found by numerical integration that these oscillations are chaotic. The mechanism is overlap of secular spin--orbit resonances, i.e.\ near-commensurabilities between the axial precession frequency and the nodal frequencies $s_k$ of the planetary system. Later work refined the numerical picture \cite{Laskar04,BW11,LB14,SLB19,Shev20}. All of this evidence is numerical: Lyapunov exponents, frequency analysis and resonance-overlap estimates.
+
+Rigorous results on rotational dynamics exist in neighbouring settings. Gierzkiewicz and Zgliczy\'nski \cite{GZ19} proved symbolic dynamics in a model of Hyperion's rotation with the CAPD library \cite{CAPD}. Kwiecinski et al.\ used Melnikov methods to show chaotic rotation of a rigid body on a nearly circular orbit, in the plane \cite{K18} and with a small spin--orbit misalignment \cite{KBV19}. Capi\'nski, Llavayol and Passeggi \cite{CLP26} recently gave computer-assisted conditions for rotational horseshoes in periodically forced Hamiltonian systems on the annulus, applied to the driven pendulum. Closest to obliquity, Chierchia and Gallavotti \cite{CG94} proved Arnold diffusion (an $O(1)$ drift of the spin inclination) in the d'Alembert precession problem: a rigid planet on a \emph{fixed} Keplerian orbit near a 1:2 spin--orbit resonance, in an asymptotic regime of small flattening and eccentricity, without explicit constants \cite{Gal93,Mas01}. None of these treats secular obliquity dynamics, i.e.\ the averaged motion of the spin axis under precession of the orbital plane (the Colombo top \cite{Colombo66,HM87} and its multi-frequency generalisations), and none is stated at explicit physical parameter values. In the Colombo-top literature, Melnikov's method has been used to compute separatrix-crossing and capture probabilities under tidal dissipation \cite{SL22}, not to prove chaos. A search of arXiv, ADS full text, Crossref, OpenAlex (including forward citations of the main obliquity and covering-relation papers), Semantic Scholar, zbMATH, Zenodo, GitHub and the general web (30 November--1 December 2026) found no rigorous proof of chaos for a secularly forced obliquity model.
+
+This note gives one. The model (\S\ref{sec:model}) is the standard secular spin equation of Mars with two forcing frequencies. In the frame rotating with one of them it is time-periodic, and we study the period map $P$. The main result is Theorem~\ref{thm:main}. The method (\S\ref{sec:cov}--\ref{sec:comp}) is standard. We take h-sets near a hyperbolic fixed point of $P$ and along one of its homoclinic orbits, and verify covering relations by rigorous integration. One feature of this system forces a 22-period covering step; \S\ref{sec:construction} explains why.
+
+\section{The model}\label{sec:model}
+Let $\eps$ be the obliquity and $\psi$ the precession angle of the spin axis of Mars, measured in the moving orbital frame. Write $\chi=\sin\eps\,e^{i\psi}=\xi+i\eta$ and $w=\cos\eps=\sqrt{1-|\chi|^2}$. Let $\zeta(t)=q(t)+ip(t)$ describe the orbital plane, with $p=\sin\frac I2\sin\Omega$ and $q=\sin\frac I2\cos\Omega$. Then the secular spin equations (e.g.\ \cite{BW11,Laskar04}) read
+\begin{equation}\label{eq:spin}
+\xi'=A\,w-\eta\,(\alpha w-2\Gamma),\qquad \eta'=-B\,w+\xi\,(\alpha w-2\Gamma),
+\end{equation}
+\[\Gamma=pq'-qp',\qquad A=\frac{2(q'+p\Gamma)}{\sqrt{1-p^2-q^2}},\qquad B=\frac{2(p'-q\Gamma)}{\sqrt{1-p^2-q^2}}.\]
+We take the forcing to be two Laplace--Lagrange modes \cite{MD99},
+\[\zeta(t)=\beta_1e^{is_1t}+\beta_2e^{is_2t}.\]
+We computed the 8-planet secular inclination theory from J2000 elements and kept the two modes whose frequencies are nearest the precession frequency of Mars. The parameters, in rad/yr, are the following binary64 numbers:
+\[
+\begin{aligned}
+\alpha&=4.0593449519301444\times10^{-5}\ (=8.373''/\mathrm{yr}),\\
+s_1&=-2.5215732856886984\times10^{-5}\ (-5.2011''/\mathrm{yr}),\\
+s_2&=-3.18559672277798\times10^{-5}\ (-6.5708''/\mathrm{yr}),\\
+\beta_1&=8.473277516062055\times10^{-4}+3.1087729221316527\times10^{-4}\,i,\\
+\beta_2&=6.777280253663592\times10^{-4}-6.026020599468268\times10^{-4}\,i.
+\end{aligned}
+\]
+Set $u=\chi e^{is_2t}$. In the variable $u$, system \eqref{eq:spin} is $T$-periodic in $t$ with $T=2\pi/|s_1-s_2|\approx946.229$\,kyr. The \emph{period map} is $P(u_0)=u(T)$ for the solution with $u(0)=u_0$; equivalently $P(u)=e^{is_2T}\Phi_{0\to T}(u)$, where $\Phi$ is the flow of \eqref{eq:spin}. Fixed points of $P^k$ are $kT$-periodic solutions of the system in the variable $u$. We write points of the $u$-plane as $(\eps,\sigma)$ with $u=\sin\eps\,e^{i\sigma}$, so $\sigma=\psi+s_2t$ is the resonant angle of the $s_2$ resonance.
+
+\begin{remark}\label{rem:area}
+Equation \eqref{eq:spin} is the chart $s_z>0$ of a smooth, area-preserving, time-dependent flow of the spin direction $s\in S^2$. It is Hamiltonian in the canonical pair $(X,\psi)$ with $X=\cos\eps$. The invariant area form in the chart is $dX\wedge d\psi=-w^{-1}\,d\xi\wedge d\eta$. The change from $\chi$ to $u$ is a rotation and preserves it. In particular $P$ extends to an area-preserving homeomorphism of $S^2$, and $h_{\mathrm{top}}(P)$ below refers to this homeomorphism.
+\end{remark}
+
+\paragraph{Numerical picture (non-rigorous).}
+The $s_2$ resonance is centred near $\eps\approx38^\circ$ and the $s_1$ resonance near $52^\circ$. Between them lies a wide chaotic zone, which shows up in the phase portrait of $P$ for $37^\circ\lesssim\eps\lesssim50^\circ$. $P$ has a hyperbolic fixed point
+\[H_2\approx(\eps,\sigma)=(38.3111^\circ,\ 219.966^\circ),\qquad \text{eigenvalues }\lambda_u\approx3.1139,\ \lambda_s\approx0.3211.\]
+It is the unstable (saddle) equilibrium of the $s_2$ resonance, perturbed by the $s_1$ mode. Its stable and unstable manifolds intersect transversally (Figure~\ref{fig:orbit}a). We use the homoclinic orbit $\{z_n\}$ that leaves $H_2$ along one branch of $W^u$, runs along the lower separatrix of the $s_2$ resonance ($32.7^\circ\le\eps\le38.3^\circ$, once around in $\sigma$), and returns along $W^s$. It was computed by shooting along $W^u$ (DOP853, relative tolerance $10^{-12}$) and solving for the return $u$-coordinate at iterate $21$.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{fig_hsets.pdf}
+\caption{(a) Branches of $W^u(H_2)$ (red) and $W^s(H_2)$ (blue) in the $(\sigma,\eps)$ plane, and the homoclinic orbit $z_n$ used in the proof (circles; one point per period). (b) The three h-sets in eigen-coordinates $y=E^{-1}(u-H_2)$ of $H_2$. $A$ is the thin vertical segment at $y_u\approx3.5\times10^{-5}$.}\label{fig:orbit}
+\end{figure}
+
+\section{Main result}
+\begin{theorem}\label{thm:main}
+For the model of \S\ref{sec:model}, let $G=P^{24}$. There is a compact set $\Lambda$ with $G(\Lambda)=\Lambda$ and a continuous surjection $\pi:\Lambda\to\{0,1\}^{\mathbb Z}$ with $\pi\circ G=\mathcal S\circ\pi$, where $\mathcal S$ is the shift. For every periodic sequence $c\in\{0,1\}^{\mathbb Z}$ of period $m$, the set $\pi^{-1}(c)$ contains a point $x$ with $G^m(x)=x$. Moreover
+\[h_{\mathrm{top}}(P)\ \ge\ \ln\lambda_*=0.09857\ldots\ \text{per period}\quad(\approx1.04\times10^{-4}\ \mathrm{kyr}^{-1}),\]
+where $\lambda_*=1.10360\ldots$ is the largest root of $1=x^{-1}+x^{-24}$.
+\end{theorem}
+Symbol $0$ means that the orbit stays near $H_2$ for 24 periods. Symbol $1$ means that it makes one excursion along the homoclinic loop, about 22.7 Myr in total.
+
+\section{Covering relations}\label{sec:cov}
+We use the framework of Zgliczy\'nski and Gidea \cite{ZG04}, specialised to the plane with one exit direction.
+
+\begin{definition}
+An \emph{h-set} is $N=c+M[-1,1]^2\subset\R^2$ with $c\in\R^2$ and $M$ invertible. Its coordinates are $(x_u,x_s)=M^{-1}(p-c)$. Its \emph{exit set} is $N^-=\{|x_u|=1\}$ and its \emph{entry set} is $N^+=\{|x_s|=1\}$.
+\end{definition}
+
+\begin{definition}[\cite{ZG04}]
+Let $f$ be continuous on $N$. We say $N\overset{f}{\Longrightarrow}M$ ($N$ $f$-covers $M$) if there is a homotopy $h:[0,1]\times[-1,1]^2\to\R^2$ with $h_0=f_c$ (the map $f$ in the coordinates of $N$ and $M$) such that the following hold for all $t$:
+\begin{itemize}
+\item $h_t(N^-_c)\cap[-1,1]^2=\emptyset$;
+\item $h_t([-1,1]^2)\cap M_c^+=\emptyset$;
+\item $h_1(x_u,x_s)=(a(x_u),0)$ with $a$ affine and $|a(\pm1)|>1$.
+\end{itemize}
+\end{definition}
+
+\begin{lemma}\label{lem:suff}
+Let $f$ be continuous on $N$, and write $f_c=(f_u,f_s)$ in the coordinates of $M$. Assume:
+\begin{enumerate}
+\item[(S)] $|f_s|<1$ on all of $N_c=[-1,1]^2$;
+\item[(E)] for some $o\in\{+1,-1\}$: $o\,f_u<-1$ on $\{x_u=-1\}$, and $o\,f_u>1$ on $\{x_u=+1\}$.
+\end{enumerate}
+Then $N\overset{f}{\Longrightarrow}M$.
+\end{lemma}
+\begin{proof}
+Let $a(x_u)=3\,o\,x_u$ and $h_t=(1-t)f_c+t\,(a(x_u),0)$. The strip $\{|x_s|<1\}$ is convex and contains both $f_c(N_c)$ and $\{(a(x_u),0)\}$. Hence $h_t(N_c)$ stays in the strip and misses $M_c^+$. On $\{x_u=-1\}$ we have $o f_u<-1$ and $o\,a(-1)=-3$, so $o\,h_{t,u}<-1$. The case $x_u=1$ is symmetric. Thus $h_t(N^-_c)$ misses $[-1,1]^2$.
+\end{proof}
+
+\begin{proposition}[\cite{ZG04}]\label{prop:chain}
+Suppose $N_0\overset{f_1}{\Longrightarrow}N_1\overset{f_2}{\Longrightarrow}\cdots\overset{f_k}{\Longrightarrow}N_k$. Then there is $x\in N_0$ with $f_j\circ\cdots\circ f_1(x)\in N_j$ for all $j$. If moreover $N_k=N_0$, then $x$ can be chosen with $f_k\circ\cdots\circ f_1(x)=x$. For a bi-infinite chain of covering relations among finitely many h-sets, there is a full orbit visiting the sets in order.
+\end{proposition}
+
+\section{Construction}\label{sec:construction}
+Let $E=[e_u\,|\,e_s]$ be the eigenvector matrix of $DP(H_2)$, and let $y=E^{-1}(u-H_2)$ be eigen-coordinates. We use three h-sets (Figure~\ref{fig:orbit}b).
+\begin{itemize}
+\item $N_0$, centred at $H_2$, is the box $|y_u|\le1.391\times10^{-5}$, $|y_s|\le1.311\times10^{-6}$.
+\item $A$ is centred at $z_1$, on $W^u$ with $y_u(z_1)=3.479\times10^{-5}$. Its sides point along the transported $W^u$ and $W^s$ tangents, with radii $4\times10^{-9}$ (exit) and $6\times10^{-7}$ (entry).
+\item $B$ is centred at $z_{23}$, on $W^s$ with $y_s(z_{23})=2.383\times10^{-6}$. It has the same kind of frame, with radii $6.5\times10^{-6}$ (exit) and $9.53\times10^{-7}$ (entry).
+\end{itemize}
+The exact centres and matrices, in the $u$-plane, are listed in Table~\ref{tab:hsets}. We verify the relations
+\begin{equation}\label{eq:graph}
+N_0\overset{P}{\Longrightarrow}N_0,\qquad N_0\overset{P}{\Longrightarrow}A,\qquad A\overset{P^{22}}{\Longrightarrow}B,\qquad B\overset{P}{\Longrightarrow}N_0 .
+\end{equation}
+
+\begin{table}[t]\centering\footnotesize
+\begin{tabular}{lll}\toprule
+set & centre $c$ & matrix $M$ (row-major) \\\midrule
+$N_0$ & $(-0.4751319817861838,\ -0.3982018351768981)$ & $(9.651019497812339\mathrm{e}{-6},\ -7.845089194545525\mathrm{e}{-7};$\\
+ & & $\ \ -1.002341940119175\mathrm{e}{-5},\ 1.0500028176997346\mathrm{e}{-6})$\\
+$A$ & $(-0.4751078587951648,\ -0.3982268876252478)$ & $(2.773345444376746\mathrm{e}{-9},\ -3.586605629188845\mathrm{e}{-7};$\\
+ & & $\ \ -2.8800451670426064\mathrm{e}{-9},\ 4.801771472436917\mathrm{e}{-7})$\\
+$B$ & $(-0.4751334332156988,\ -0.3981999000646236)$ & $(4.508481253819848\mathrm{e}{-6},\ -5.705317963808622\mathrm{e}{-7};$\\
+ & & $\ \ -4.682475736371533\mathrm{e}{-6},\ 7.636174905035411\mathrm{e}{-7})$\\\bottomrule
+\end{tabular}
+\caption{h-sets $N=c+M[-1,1]^2$ in the $u$-plane. Column 1 of $M$ is the exit direction. All numbers are exact binary64 values.}\label{tab:hsets}
+\end{table}
+
+\paragraph{Why a 22-period step.}
+Along $\{z_n\}$, the forward-transported $W^u$ tangent grows like $\lambda_u^n$ until the orbit leaves the neighbourhood of $H_2$ (peak at $n\approx10$). In eigen-coordinates it is then contracted by a factor of about $10^4$ over iterates $n\approx12$--$18$, before it grows again near the end of the loop. In this stretch $W^u$ and $W^s$ are nearly tangent: the loop runs along the lower separatrix of the $s_2$ resonance, where the two manifolds are close (Figure~\ref{fig:orbit}a). Consequently, we could not build a chain of one-period covering relations with exit directions along $W^u$ through this stretch; three such designs failed. The composite $DP^{22}$ from $z_1$ to $z_{23}$ expands the $W^u$ tangent by about $3\times10^3$, and the single relation $A\Rightarrow B$ under $P^{22}$ uses this.
+
+\paragraph{Disjointness.}
+The eigen-coordinate bounding boxes of $N_0$, $A$, $B$ are pairwise disjoint. We checked this in exact rational arithmetic from the binary64 data. For example, $y_u\ge3.478\times10^{-5}$ on $A$ while $|y_u|\le1.392\times10^{-5}$ on $N_0$; and $y_s\ge1.429\times10^{-6}$ on $B$ while $|y_s|\le1.311\times10^{-6}$ on $N_0$.
+
+\section{Rigorous computations}\label{sec:comp}
+All enclosures were computed with CAPD \cite{CAPD}, using FILIB interval arithmetic and the C$^0$ Lohner algorithm with high-order (tripleton) sets. The settings were Taylor order 20 and absolute and relative step tolerances $10^{-20}$. The equations \eqref{eq:spin} are integrated in the non-rotating variable $\chi$, with time in kyr. All parameters, $T$ and the final rotation $e^{is_2kT}$ are interval enclosures. For a piece $c+M\,r_0$ of an h-set (with $r_0$ a box in $[-1,1]^2$), CAPD returns a doubleton enclosure of its image. We evaluate the coordinates of the target h-set directly on the doubleton representation, without first wrapping the image in a box. A piece that fails a test is bisected, up to depth 22.
+
+\begin{table}[t]\centering\small
+\begin{tabular}{lllll}\toprule
+relation & checked on & (S) margin & (E) margins & integrations\\\midrule
+$N_0\Rightarrow N_0$ ($P$) & all of $N_0$, $4\times4$ grid & $0.649$ & $2.11,\ 2.11$ & 26\\
+$N_0\Rightarrow A$ ($P$) & all of $N_0$, $4\times4$ grid & $0.189$ & $1.95\times10^4,\ 2.14\times10^3$ & 26\\
+$B\Rightarrow N_0$ ($P$) & all of $B$, $4\times4$ grid & $0.176$ & $0.463,\ 0.447$ & 26\\
+$A\Rightarrow B$ ($P^{22}$) & $\partial A$: $2\times1200+4\times400$ pieces & $0.335$ & $1.888,\ 0.415$ & 4911\\\bottomrule
+\end{tabular}
+\caption{Verified covering relations. Margins are $1-\max|f_s|$ for (S) and $\min(o f_u)-1$ (resp.\ $\min(-o f_u)-1$) for (E), over all pieces. $A\Rightarrow B$ reverses orientation ($o=-1$); the others preserve it. For the first three relations the integrations are 16 grid cells for (S), $2\times4$ edge pieces for (E) and 2 orientation probes. For $A\Rightarrow B$, (S) was checked on all four edges of $A$ (top and bottom, 1200 pieces each; left and right, 400 pieces each, minimum margin $0.732$ there) and (E) on the left and right edges (400 pieces each). Total CPU time is about 3.3 hours on one core.}\label{tab:results}
+\end{table}
+
+For $A\Rightarrow B$ we enclose only the four edges of $A$. The following lemma turns this into condition (S) on all of $A$.
+
+\begin{lemma}\label{lem:J}
+Let $k\ge1$ and let $S\subset\R^2$ be an open convex set given in the coordinates of $B$. Suppose every piece of $\partial A$ was enclosed successfully over $[0,kT]$, and the enclosure of $P^k(\partial A)$ lies in $S$. Then $P^k$ is defined on all of $A$ and $P^k(A)\subset S$.
+\end{lemma}
+\begin{proof}
+CAPD bounds each trajectory segment by a rough enclosure on which it evaluates $w=\sqrt{1-|\chi|^2}$ and its Taylor coefficients, which contain $1/w$. In the interval arithmetic used, the square root raises an error on any interval with a negative part, and division raises an error on any interval containing $0$; we checked both behaviours directly in the build used. A successful enclosure therefore has $w>0$ on its rough enclosure. So, for all $t\in[0,kT]$, $\Phi_t(\partial A)$ lies in the open chart $\{|\chi|<1\}=\{s_z>0\}$. The spin flow is a homeomorphism of $S^2$ preserving the area form, so $\Phi_t(A)$ is a closed disc bounded by the Jordan curve $\Phi_t(\partial A)$, with area equal to $\mathrm{area}(A)<2\pi$. Of the two discs bounded by this curve, only one lies in the upper hemisphere; the other contains the lower hemisphere and has area at least $2\pi$. Hence $\Phi_t(A)$ lies in the chart, for every $t$. In particular $P^k$ is defined on $A$ as a homeomorphism onto its image in the plane, and $P^k(A)$ is the bounded region enclosed by $P^k(\partial A)$. That region lies in the convex hull of $P^k(\partial A)$, which lies in $S$.
+\end{proof}
+
+The (S) test was run on all four edges of $A$, so the enclosure of $P^{22}(\partial A)$ lies in $\{|x_s|<1\}$. Applying Lemma~\ref{lem:J} with $S=\{|x_s|<1\}$ in the coordinates of $B$ gives (S) for $A\Rightarrow B$; (E) concerns only edges. The other three relations were checked on full 2-D grids of their domains. Lemma~\ref{lem:suff} gives:
+
+\begin{proposition}\label{prop:cov}
+The four covering relations \eqref{eq:graph} hold.
+\end{proposition}
+
+\section{Proof of Theorem~\ref{thm:main}}
+Consider two chains from $N_0$ to $N_0$ under $G=P^{24}$. Word $0$ is the chain $N_0\Rightarrow N_0$ repeated 24 times. Word $1$ is $N_0\Rightarrow A\overset{P^{22}}\Rightarrow B\Rightarrow N_0$, of total length $1+22+1=24$. Let $\Lambda$ be the set of $x\in N_0$ whose full $P$-orbit follows a concatenation of these words at the times $24j$, $j\in\mathbb Z$. Then $\Lambda$ is compact and $G$-invariant. Define $\pi(x)_j=0$ if $P^{24j+1}(x)\in N_0$ and $\pi(x)_j=1$ if $P^{24j+1}(x)\in A$. This is well defined because $N_0\cap A=\emptyset$, and it is continuous because $N_0$ and $A$ are disjoint compact sets. Proposition~\ref{prop:chain} applied to the bi-infinite chain coded by any $c\in\{0,1\}^{\mathbb Z}$ gives a point of $\pi^{-1}(c)$, so $\pi$ is onto. Applied to closed chains, it gives the periodic points. The identity $\pi\circ G=\mathcal S\circ\pi$ holds by construction.
+
+For the entropy bound we regard $P$ as a homeomorphism of $S^2$ (Remark~\ref{rem:area}); distances in the $u$-plane are at most chordal distances on $S^2$. Count admissible paths of length $n$ (in units of $P$) in the graph with a loop of length 1 at $N_0$ and a cycle of length 24 through $A$ and $B$. Their number $C(n)$ satisfies $C(n)=C(n-1)+C(n-24)$, so $C(n)\sim c\,\lambda_*^n$. By Proposition~\ref{prop:chain}, each path is followed by some point. Take two points following different paths, and look at the first time $m$ at which the paths differ. At time $m$ one point is in $N_0$ and the other in $A$, so their distance is at least $d=\mathrm{dist}(N_0,A)>0$. These points therefore form an $(n,d)$-separated set for $P$ of cardinality $C(n)$. Hence $h_{\mathrm{top}}(P)\ge\lim\frac1n\ln C(n)=\ln\lambda_*$. \qed
+
+\section{Discussion and limitations}
+\begin{enumerate}
+\item \textbf{Model, not ephemeris.} The theorem concerns a two-mode truncation of frozen Laplace--Lagrange forcing, with a fixed precession constant and no dissipation, core--mantle coupling or climate friction. It is the simplest secular model that numerically shows the Mars chaotic zone. It does not prove that the obliquity of the real Mars is chaotic; Bills has argued that modest dissipation may suppress the chaos for the real planet \cite{Bills06,BK19}. The Laplace--Lagrange frequencies $s_1,s_2$ differ from Laskar's by about 7\%.
+\item \textbf{One parameter point.} The theorem holds for the stated binary64 parameters. Covering relations are open conditions, so it holds on some open neighbourhood. A useful explicit interval, however, is out of reach with these h-sets. Numerically, $\partial P/\partial\ln\alpha\approx22.5$ and $\partial P^{22}(z_1)/\partial\ln\alpha\approx7.6\times10^4$ (in $u$-units), while the h-sets have diameters of order $10^{-6}$. Fixed h-sets can therefore tolerate a relative change in $\alpha$ of at most about $3\times10^{-11}$. Our attempts to verify even this with $\alpha$ as an interval parameter or as an extra state variable failed because of wrapping. A physically meaningful interval would need h-sets that move with $\alpha$, and a separate verification on each of very many subintervals. We have not attempted this.
+\item \textbf{Lemma~\ref{lem:J}} is a short topological argument, not a machine check. Checking (S) for $A\Rightarrow B$ on a full 2-D grid would need of order $10^6$ pieces with the present enclosure method.
+\item \textbf{Trust base.} The trust base is CAPD, FILIB and the compiler. The C++ vector field agrees with an independent Python implementation of \eqref{eq:spin} to about $10^{-11}$ after one period. The design steps (fixed point, homoclinic orbit, frames) are non-rigorous by intent; only the interval computations carry the proof.
+\end{enumerate}
+
+\paragraph{Data and code.} The archive \texttt{MO01\_horseshoe\_certificate\_v6.tar.gz} contains the CAPD program, h-set and frame data, the design scripts (which regenerate the h-sets), all verification logs, a verification record with build and run instructions, and a licence (MIT for code, CC BY 4.0 for data). Its SHA-256 is\\ \texttt{174d0ac3bccbdb1c13653b7ae45d581d\allowbreak 8683b244b0fe1751b393254161592c43}.
+
+\paragraph{AI disclosure.} The computations, the code and a draft of this note were produced with an AI system (Claude, Anthropic), under the author's direction. The verification has been run by the AI system and has not yet been independently reproduced by a person.
+
+\begin{thebibliography}{99}
+\bibitem{Bills06} B.~G.~Bills, Non-chaotic obliquity variations of Mars, \emph{Lunar and Planetary Science Conference} XXXVII (2006), abstract 2093.
+\bibitem{BK19} B.~G.~Bills and J.~T.~Keane, Mars obliquity variations are both non-chaotic and probably fully damped, \emph{Lunar and Planetary Science Conference} 50 (2019), LPI Contribution No.~2132, abstract 3276.
+\bibitem{CG94} L.~Chierchia and G.~Gallavotti, Drift and diffusion in phase space, \emph{Ann.\ Inst.\ H.\ Poincar\'e Phys.\ Th\'eor.} 60 (1994) 1--144.
+\bibitem{Gal93} G.~Gallavotti, Rotation axis variation due to spin orbit resonance, arXiv:chao-dyn/9308006 (1993).
+\bibitem{Mas01} V.~Mastropietro, Arnold diffusion and the D'Alembert precession problem, \emph{Regul.\ Chaotic Dyn.} 6 (2001) 355--375.
+\bibitem{SL22} Y.~Su and D.~Lai, Dynamics of Colombo's top: tidal dissipation and resonance capture, with applications to oblique super-Earths, ultra-short-period planets and inspiraling hot Jupiters, \emph{Mon.\ Not.\ R.\ Astron.\ Soc.} 509 (2022) 3301--3320, doi:10.1093/mnras/stab3172.
+\bibitem{BW11} R.~Brasser and K.~J.~Walsh, Stability analysis of the martian obliquity during the Noachian era, \emph{Icarus} 213 (2011) 423--427.
+\bibitem{CAPD} T.~Kapela, M.~Mrozek, D.~Wilczak and P.~Zgliczy\'nski, CAPD::DynSys: a flexible C++ toolbox for rigorous numerical analysis of dynamical systems, \emph{Commun.\ Nonlinear Sci.\ Numer.\ Simul.} 101 (2021) 105578.
+\bibitem{CLP26} M.~J.~Capi\'nski, S.~Llavayol and A.~Passeggi, Rotational chaos in the driven pendulum, arXiv:2611.29608 (2026).
+\bibitem{Colombo66} G.~Colombo, Cassini's second and third laws, \emph{Astron.\ J.} 71 (1966) 891.
+\bibitem{GZ19} A.~Gierzkiewicz and P.~Zgliczy\'nski, A computer-assisted proof of symbolic dynamics in Hyperion's rotation, \emph{Celest.\ Mech.\ Dyn.\ Astron.} 131 (2019) 33, doi:10.1007/s10569-019-9910-8.
+\bibitem{HM87} J.~Henrard and C.~Murigande, Colombo's top, \emph{Celest.\ Mech.} 40 (1987) 345--366.
+\bibitem{K18} J.~A.~Kwiecinski, A.~Kovacs, A.~L.~Krause, F.~Brosa Planella and R.~A.~Van~Gorder, Chaotic dynamics in the planar gravitational many-body problem with rigid body rotations, \emph{Int.\ J.\ Bifurc.\ Chaos} 28(5) (2018) 1830013, doi:10.1142/S0218127418300136.
+\bibitem{KBV19} J.~A.~Kwiecinski, S.~W.~Biber and R.~A.~Van~Gorder, Chaotic rotations of a rigid ellipsoidal body exhibiting spin-orbit misalignment in a periodic orbit, \emph{Int.\ J.\ Bifurc.\ Chaos} 29(7) (2019) 1930018, doi:10.1142/S0218127419300180.
+\bibitem{Laskar04} J.~Laskar, A.~C.~M.~Correia, M.~Gastineau, F.~Joutel, B.~Levrard and P.~Robutel, Long term evolution and chaotic diffusion of the insolation quantities of Mars, \emph{Icarus} 170 (2004) 343--364.
+\bibitem{LR93} J.~Laskar and P.~Robutel, The chaotic obliquity of the planets, \emph{Nature} 361 (1993) 608--612.
+\bibitem{LB14} G.~Li and K.~Batygin, On the spin-axis dynamics of a moonless Earth, \emph{Astrophys.\ J.} 790 (2014) 69.
+\bibitem{MD99} C.~D.~Murray and S.~F.~Dermott, \emph{Solar System Dynamics}, Cambridge University Press, 1999.
+\bibitem{SLB19} M.~Saillenfest, J.~Laskar and G.~Bou\'e, Secular spin-axis dynamics of exoplanets, \emph{Astron.\ Astrophys.} 623 (2019) A4.
+\bibitem{Shev20} I.~I.~Shevchenko, \emph{Dynamical Chaos in Planetary Systems}, Springer, 2020.
+\bibitem{TW93} J.~Touma and J.~Wisdom, The chaotic obliquity of Mars, \emph{Science} 259 (1993) 1294--1297.
+\bibitem{Ward73} W.~R.~Ward, Large-scale variations in the obliquity of Mars, \emph{Science} 181 (1973) 260--262.
+\bibitem{ZG04} P.~Zgliczy\'nski and M.~Gidea, Covering relations for multidimensional dynamical systems, \emph{J.\ Differential Equations} 202 (2004) 32--58.
+\end{thebibliography}
+\end{document}

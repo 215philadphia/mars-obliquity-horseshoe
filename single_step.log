@@ -1,0 +1,5 @@
+T (kyr) = [946.2294486, 946.2294486]  order 20  grid 4
+N0 => N0 (P^1): VERIFIED  strip margin 0.649224352  left-edge margin 2.113316183  right-edge margin 2.114487292  orientation +1  integrations 26 (failed enclosures 0)  time 3.283834859 s
+N0 => N1 (P^1): VERIFIED  strip margin 0.189484198  left-edge margin 19525.40506  right-edge margin 2136.675365  orientation +1  integrations 26 (failed enclosures 0)  time 3.212238402 s
+N2 => N0 (P^1): VERIFIED  strip margin 0.175832725  left-edge margin 0.4626288815  right-edge margin 0.4467006254  orientation +1  integrations 26 (failed enclosures 0)  time 3.557737285 s
+ALL COVERING RELATIONS VERIFIED

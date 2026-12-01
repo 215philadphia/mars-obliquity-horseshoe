@@ -1,0 +1,5 @@
+# Python design scripts (non-rigorous; not needed to check the proof)
+# Versions used for the published run:
+numpy==2.5.3
+scipy==1.18.1
+# Python 3.13.18. Rigorous part: CAPD (C++, FILIB intervals), g++ 13.3, CMake >= 3.16.
